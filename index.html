@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Link in Bio Builder</title>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --panel: #161a22;
+    --panel-2: #1e232d;
+    --border: #2a303c;
+    --text: #e6e9ef;
+    --muted: #8b93a3;
+    --accent: #6c8cff;
+    --danger: #ff5c6c;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.4;
+  }
+
+  .layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  /* ---------- Editor panel ---------- */
+  .editor {
+    flex: 1 1 420px;
+    max-width: 520px;
+    min-width: 300px;
+  }
+
+  h1 {
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 24px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 20px;
+  }
+
+  .card h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  input[type="text"], input[type="url"], textarea {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    margin-bottom: 12px;
+    transition: border-color .15s;
+  }
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  textarea { resize: vertical; min-height: 54px; }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: filter .15s, background .15s;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn-primary { background: var(--accent); color: #fff; width: 100%; }
+  .btn-ghost {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+  .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--border); }
+
+  /* ---------- Theme swatches ---------- */
+  .themes {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .swatch {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    position: relative;
+  }
+  .swatch.active {
+    border-color: #fff;
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px #fff3;
+  }
+
+  /* ---------- Link list (editor) ---------- */
+  .link-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .link-row .info { flex: 1; min-width: 0; }
+  .link-row .title { font-size: 14px; font-weight: 600; }
+  .link-row .url {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .link-row .clicks {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .link-actions { display: flex; gap: 6px; }
+
+  .empty {
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+    padding: 16px 0;
+  }
+
+  /* ---------- Stats bar ---------- */
+  .stats-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+  .stat:first-child { padding-right: 14px; border-right: 1px solid var(--border); }
+  .stat-num {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 160px;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .stats-bar .btn { margin-left: auto; }
+
+  .drag-handle {
+    cursor: grab;
+    color: var(--muted);
+    font-size: 16px;
+    user-select: none;
+  }
+  .link-row.dragging { opacity: .4; }
+
+  /* ---------- Phone preview ---------- */
+  .preview-wrap {
+    flex: 0 0 auto;
+    position: sticky;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .phone {
+    width: 320px;
+    height: 650px;
+    background: #000;
+    border-radius: 44px;
+    padding: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    position: relative;
+  }
+  .phone::before {
+    content: "";
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 24px;
+    background: #000;
+    border-radius: 14px;
+    z-index: 2;
+  }
+
+  .screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 34px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 56px 20px 32px;
+    text-align: center;
+    transition: background .3s;
+  }
+  .screen::-webkit-scrollbar { width: 0; }
+
+  .avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 700;
+    background: rgba(255,255,255,.15);
+    color: #fff;
+    backdrop-filter: blur(4px);
+  }
+  .p-name { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .p-bio { font-size: 13px; opacity: .85; margin-bottom: 22px; padding: 0 6px; }
+
+  .p-link {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform .1s, box-shadow .15s;
+    position: relative;
+  }
+  .p-link:active { transform: scale(.97); }
+  .p-link .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    opacity: .75;
+    margin-left: 6px;
+  }
+
+  .p-empty { opacity: .6; font-size: 13px; margin-top: 30px; }
+  .p-footer { margin-top: 24px; font-size: 11px; opacity: .5; }
+
+  .hint { font-size: 11px; color: var(--muted); max-width: 320px; text-align: center; }
+
+  @media (max-width: 760px) {
+    .preview-wrap { position: static; order: -1; width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="layout">
+    <!-- ================= EDITOR ================= -->
+    <div class="editor">
+      <h1>Link in Bio Builder</h1>
+      <p class="sub">Everything saves automatically in your browser.</p>
+
+      <div class="card">
+        <h2>Profile</h2>
+        <label for="pName">Display name</label>
+        <input type="text" id="pName" placeholder="Your name">
+        <label for="pBio">Bio</label>
+        <textarea id="pBio" placeholder="A short description about you"></textarea>
+      </div>
+
+      <div class="card">
+        <h2>Color theme</h2>
+        <div class="themes" id="themes"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="formTitle">Add a link</h2>
+        <label for="lTitle">Title</label>
+        <input type="text" id="lTitle" placeholder="e.g. My Website">
+        <label for="lUrl">URL</label>
+        <input type="url" id="lUrl" placeholder="https://example.com">
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-primary" id="saveLinkBtn">Add link</button>
+          <button class="btn btn-ghost" id="cancelEditBtn" style="display:none; width:auto;">Cancel</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Your links</h2>
+        <div class="stats-bar" id="statsBar">
+          <div class="stat">
+            <span class="stat-num" id="statTotal">0</span>
+            <span class="stat-label">total clicks</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num" id="statTop">&mdash;</span>
+            <span class="stat-label">top link</span>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="resetCountsBtn">Reset counts</button>
+        </div>
+        <div id="linkList"></div>
+      </div>
+    </div>
+
+    <!-- ================= PREVIEW ================= -->
+    <div class="preview-wrap">
+      <div class="phone">
+        <div class="screen" id="screen"></div>
+      </div>
+      <p class="hint">Tap a link in the preview to open it &mdash; the click counter goes up each time.</p>
+    </div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "linkInBio.v1";
+
+  // ---------- Theme definitions ----------
+  var THEMES = [
+    { id: "midnight", name: "Midnight", bg: "linear-gradient(160deg,#1a1d29,#0b0c12)", link: "rgba(255,255,255,.1)", linkText: "#fff", swatch: "#1a1d29" },
+    { id: "ocean",    name: "Ocean",    bg: "linear-gradient(160deg,#0f2a3f,#07141f)", link: "rgba(120,200,255,.18)", linkText: "#eaf6ff", swatch: "#0f2a3f" },
+    { id: "sunset",   name: "Sunset",   bg: "linear-gradient(160deg,#3a1526,#1a0a12)", link: "rgba(255,140,120,.22)", linkText: "#ffe9e0", swatch: "#3a1526" },
+    { id: "forest",   name: "Forest",   bg: "linear-gradient(160deg,#13301f,#081610)", link: "rgba(120,255,180,.16)", linkText: "#e7ffee", swatch: "#13301f" },
+    { id: "grape",    name: "Grape",    bg: "linear-gradient(160deg,#2a1540,#140a24)", link: "rgba(190,150,255,.2)", linkText: "#f1e8ff", swatch: "#2a1540" },
+    { id: "mono",     name: "Mono",     bg: "linear-gradient(160deg,#202020,#0a0a0a)", link: "rgba(255,255,255,.12)", linkText: "#fafafa", swatch: "#202020" }
+  ];
+
+  // ---------- State ----------
+  var state = loadState();
+  var editingId = null;
+  var dragId = null;
+
+  function defaultState() {
+    return {
+      name: "Your Name",
+      bio: "Welcome to my links!",
+      theme: "midnight",
+      links: [
+        { id: uid(), title: "My Website", url: "https://example.com", clicks: 0 },
+        { id: uid(), title: "Say Hello", url: "mailto:hello@example.com", clicks: 0 }
+      ]
+    };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.links)) return defaultState();
+      return parsed;
+    } catch (e) {
+      return defaultState();
+    }
+  }
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function uid() {
+    return "id" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  // ---------- DOM refs ----------
+  var $ = function (id) { return document.getElementById(id); };
+  var pName = $("pName"), pBio = $("pBio");
+  var lTitle = $("lTitle"), lUrl = $("lUrl");
+  var saveLinkBtn = $("saveLinkBtn"), cancelEditBtn = $("cancelEditBtn");
+  var formTitle = $("formTitle");
+  var linkList = $("linkList"), themesEl = $("themes"), screen = $("screen");
+  var statTotal = $("statTotal"), statTop = $("statTop"), resetCountsBtn = $("resetCountsBtn");
+
+  // ---------- Helpers ----------
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function currentTheme() {
+    for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === state.theme) return THEMES[i];
+    return THEMES[0];
+  }
+
+  function normalizeUrl(url) {
+    var u = url.trim();
+    if (!u) return "";
+    if (/^(https?:|mailto:|tel:)/i.test(u)) return u;
+    return "https://" + u;
+  }
+
+  function initials(name) {
+    var parts = name.trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "?";
+    if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+    return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+  }
+
+  // ---------- Render: editor link list ----------
+  function renderLinkList() {
+    linkList.innerHTML = "";
+    if (!state.links.length) {
+      linkList.innerHTML = '<div class="empty">No links yet. Add your first one above.</div>';
+      return;
+    }
+    state.links.forEach(function (link) {
+      var row = document.createElement("div");
+      row.className = "link-row";
+      row.draggable = true;
+      row.dataset.id = link.id;
+      row.innerHTML =
+        '<span class="drag-handle" title="Drag to reorder">⠿</span>' +
+        '<div class="info">' +
+          '<div class="title">' + escapeHtml(link.title) + '</div>' +
+          '<div class="url">' + escapeHtml(link.url) + '</div>' +
+        '</div>' +
+        '<span class="clicks">' + link.clicks + ' click' + (link.clicks === 1 ? '' : 's') + '</span>' +
+        '<div class="link-actions">' +
+          '<button class="btn btn-ghost btn-sm" data-act="edit">Edit</button>' +
+          '<button class="btn btn-danger btn-sm" data-act="delete">Delete</button>' +
+        '</div>';
+
+      row.querySelector('[data-act="edit"]').addEventListener("click", function () { startEdit(link.id); });
+      row.querySelector('[data-act="delete"]').addEventListener("click", function () { deleteLink(link.id); });
+
+      // Drag to reorder
+      row.addEventListener("dragstart", function () { dragId = link.id; row.classList.add("dragging"); });
+      row.addEventListener("dragend", function () { dragId = null; row.classList.remove("dragging"); });
+      row.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        if (dragId && dragId !== link.id) reorder(dragId, link.id);
+      });
+
+      linkList.appendChild(row);
+    });
+  }
+
+  function reorder(fromId, toId) {
+    var from = state.links.findIndex(function (l) { return l.id === fromId; });
+    var to = state.links.findIndex(function (l) { return l.id === toId; });
+    if (from < 0 || to < 0) return;
+    var moved = state.links.splice(from, 1)[0];
+    state.links.splice(to, 0, moved);
+    save();
+    renderLinkList();
+    renderPreview();
+  }
+
+  // ---------- Render: stats bar ----------
+  function renderStats() {
+    var total = 0, top = null;
+    state.links.forEach(function (l) {
+      total += l.clicks;
+      if (l.clicks > 0 && (!top || l.clicks > top.clicks)) top = l;
+    });
+    statTotal.textContent = total;
+    if (top) {
+      statTop.textContent = top.title;
+      statTop.title = top.title + " (" + top.clicks + " click" + (top.clicks === 1 ? "" : "s") + ")";
+    } else {
+      statTop.innerHTML = "&mdash;";
+      statTop.title = "No clicks yet";
+    }
+  }
+
+  function resetCounts() {
+    if (!state.links.length) return;
+    if (!confirm("Reset all click counts to zero?")) return;
+    state.links.forEach(function (l) { l.clicks = 0; });
+    save();
+    renderStats();
+    renderLinkList();
+    renderPreview();
+  }
+
+  // ---------- Render: themes ----------
+  function renderThemes() {
+    themesEl.innerHTML = "";
+    THEMES.forEach(function (t) {
+      var s = document.createElement("div");
+      s.className = "swatch" + (t.id === state.theme ? " active" : "");
+      s.style.background = t.swatch;
+      s.title = t.name;
+      s.addEventListener("click", function () {
+        state.theme = t.id;
+        save();
+        renderThemes();
+        renderPreview();
+      });
+      themesEl.appendChild(s);
+    });
+  }
+
+  // ---------- Render: phone preview ----------
+  function renderPreview() {
+    var theme = currentTheme();
+    screen.style.background = theme.bg;
+
+    var html =
+      '<div class="avatar">' + escapeHtml(initials(state.name)) + '</div>' +
+      '<div class="p-name">' + escapeHtml(state.name || "Your Name") + '</div>' +
+      '<div class="p-bio">' + escapeHtml(state.bio) + '</div>';
+
+    if (!state.links.length) {
+      html += '<div class="p-empty">Your links will appear here.</div>';
+    } else {
+      state.links.forEach(function (link) {
+        html +=
+          '<a class="p-link" data-id="' + link.id + '" ' +
+          'style="background:' + theme.link + ';color:' + theme.linkText + '">' +
+          escapeHtml(link.title) +
+          '<span class="badge">' + link.clicks + '</span>' +
+          '</a>';
+      });
+    }
+    html += '<div class="p-footer">Made with Link in Bio Builder</div>';
+    screen.innerHTML = html;
+
+    // Wire up click counting
+    var anchors = screen.querySelectorAll(".p-link");
+    for (var i = 0; i < anchors.length; i++) {
+      anchors[i].addEventListener("click", function (e) {
+        e.preventDefault();
+        handleLinkClick(this.dataset.id);
+      });
+    }
+  }
+
+  function handleLinkClick(id) {
+    var link = state.links.find(function (l) { return l.id === id; });
+    if (!link) return;
+    link.clicks++;
+    save();
+    renderStats();
+    renderLinkList();
+    renderPreview();
+    var dest = normalizeUrl(link.url);
+    if (dest) window.open(dest, "_blank", "noopener");
+  }
+
+  // ---------- Link add/edit/delete ----------
+  function startEdit(id) {
+    var link = state.links.find(function (l) { return l.id === id; });
+    if (!link) return;
+    editingId = id;
+    lTitle.value = link.title;
+    lUrl.value = link.url;
+    formTitle.textContent = "Edit link";
+    saveLinkBtn.textContent = "Save changes";
+    cancelEditBtn.style.display = "block";
+    lTitle.focus();
+  }
+
+  function resetForm() {
+    editingId = null;
+    lTitle.value = "";
+    lUrl.value = "";
+    formTitle.textContent = "Add a link";
+    saveLinkBtn.textContent = "Add link";
+    cancelEditBtn.style.display = "none";
+  }
+
+  function saveLink() {
+    var title = lTitle.value.trim();
+    var url = lUrl.value.trim();
+    if (!title) { lTitle.focus(); return; }
+    if (!url) { lUrl.focus(); return; }
+
+    if (editingId) {
+      var link = state.links.find(function (l) { return l.id === editingId; });
+      if (link) { link.title = title; link.url = url; }
+    } else {
+      state.links.push({ id: uid(), title: title, url: url, clicks: 0 });
+    }
+    save();
+    resetForm();
+    renderStats();
+    renderLinkList();
+    renderPreview();
+  }
+
+  function deleteLink(id) {
+    if (!confirm("Delete this link?")) return;
+    state.links = state.links.filter(function (l) { return l.id !== id; });
+    if (editingId === id) resetForm();
+    save();
+    renderStats();
+    renderLinkList();
+    renderPreview();
+  }
+
+  // ---------- Events ----------
+  pName.addEventListener("input", function () { state.name = pName.value; save(); renderPreview(); });
+  pBio.addEventListener("input", function () { state.bio = pBio.value; save(); renderPreview(); });
+  saveLinkBtn.addEventListener("click", saveLink);
+  cancelEditBtn.addEventListener("click", resetForm);
+  resetCountsBtn.addEventListener("click", resetCounts);
+  lUrl.addEventListener("keydown", function (e) { if (e.key === "Enter") saveLink(); });
+  lTitle.addEventListener("keydown", function (e) { if (e.key === "Enter") lUrl.focus(); });
+
+  // ---------- Init ----------
+  pName.value = state.name;
+  pBio.value = state.bio;
+  renderThemes();
+  renderStats();
+  renderLinkList();
+  renderPreview();
+})();
+</script>
+</body>
+</html>
